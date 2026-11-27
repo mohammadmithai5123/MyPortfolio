@@ -61,7 +61,7 @@ v = '\n;'.join(vendor)
 open(P('assets', 'dist', 'vendor.min.js'), 'w', encoding='utf-8', newline='\n').write(v)
 
 # ---- app
-app = '\n;'.join(strip_js(read(P('assets', 'js', n))) for n in ('config.js', 'i18n.js', 'data.js', 'main.js'))
+app = '\n;'.join(strip_js(read(P('assets', 'js', n))) for n in ('config.js', 'i18n.js', 'data.js', 'cases.js', 'testimonials.js', 'main.js'))
 open(P('assets', 'dist', 'app.min.js'), 'w', encoding='utf-8', newline='\n').write(app)
 
 # ---- css

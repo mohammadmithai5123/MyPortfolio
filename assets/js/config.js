@@ -5,6 +5,9 @@
 window.SITE = {
   name: 'Mohammad Muslim',
   role: 'Freelance Designer & Developer',
+  // Public address of the site (used in WhatsApp order messages and share previews).
+  siteUrl: 'https://my-portfolio-ten-jade-tllhh6494p.vercel.app/',
+
   email: 'mohammad.mithai5123@gmail.com',
 
   // UAE number (also used on WhatsApp). International format, no spaces.
@@ -13,6 +16,14 @@ window.SITE = {
 
   // WhatsApp number, digits only with country code.
   whatsapp: '971525620530',
+
+  // Contact form delivery. Get a free key at https://web3forms.com (type your email, the key is
+  // emailed to you) and paste it into accessKey. Messages then arrive in your inbox directly.
+  // While accessKey is empty the form opens the visitor's email app instead.
+  form: {
+    endpoint: 'https://api.web3forms.com/submit',
+    accessKey: ''
+  },
 
   timezone: 'Asia/Dubai',
   timezoneLabel: 'GST',

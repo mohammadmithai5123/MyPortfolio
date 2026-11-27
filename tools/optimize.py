@@ -123,6 +123,7 @@ ARCHIVE = [
     ('Bioeffect', 'https://bioeffect.de/', 'Skincare', 'Magento to Shopify'),
 ]
 
+MIN_W = 500
 CAPTION_SLUGS = ('shopify-stores', 'wordpress-builds', 'business-websites', 'web-design', 'mobile-apps')
 
 
@@ -154,6 +155,8 @@ for p in P:
     cim = None
     for i, f in enumerate(p['files']):
         im = to_rgb(Image.open(f))
+        if im.width < MIN_W and i != p['cover']:
+            continue                       # thumbnail-sized sources look soft: leave them out
         fn = '%02d.webp' % (i + 1)
         w, h = save(im, os.path.join(d, fn), 1500, 76)
         cap = p['captions'].get(i, '') if p['slug'] in CAPTION_SLUGS else ''
@@ -162,6 +165,10 @@ for p in P:
         if i == p['cover']:
             cim = im
     cw, ch = save(cim, os.path.join(d, 'cover.webp'), 1200, 74)
+    keep = {os.path.basename(x['src']) for x in imgs} | {'cover.webp'}
+    for stale in os.listdir(d):
+        if stale.endswith('.webp') and stale not in keep:
+            os.remove(os.path.join(d, stale))   # generated file that is no longer used
     total += os.path.getsize(os.path.join(d, 'cover.webp'))
     avg = cim.resize((1, 1), Image.LANCZOS).getpixel((0, 0))
     out_data.append(dict(slug=p['slug'], title=p['title'], group=GROUP[p['slug']], services=p['services'], kinds=p['kinds'],

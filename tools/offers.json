@@ -1,0 +1,111 @@
+[
+ {
+  "slug": "logo",
+  "kind": "offer",
+  "key": "offer.logo",
+  "title": "Logo design",
+  "desc": "A logo for your business or brand.",
+  "price": 69,
+  "isFrom": false,
+  "ask": [
+   "Project details:",
+   "My name:",
+   "My business:"
+  ]
+ },
+ {
+  "slug": "instagram-5",
+  "kind": "offer",
+  "key": "offer.ig5",
+  "title": "5 Instagram posts",
+  "desc": "Five post designs, ready to publish.",
+  "price": 50,
+  "isFrom": false,
+  "ask": [
+   "Project details:",
+   "My name:",
+   "My business:"
+  ]
+ },
+ {
+  "slug": "social-10",
+  "kind": "offer",
+  "key": "offer.s10",
+  "title": "Social media bundle",
+  "desc": "A bundle of 10 post designs for your social channels.",
+  "price": 100,
+  "isFrom": true,
+  "ask": [
+   "Project details:",
+   "My name:",
+   "My business:"
+  ]
+ },
+ {
+  "slug": "company-profile",
+  "kind": "offer",
+  "key": "offer.profile",
+  "title": "Company profile",
+  "desc": "A designed profile that presents your company.",
+  "price": 399,
+  "isFrom": false,
+  "ask": [
+   "Project details:",
+   "My name:",
+   "My business:"
+  ]
+ },
+ {
+  "slug": "landing-page",
+  "kind": "offer",
+  "key": "offer.landing",
+  "title": "Landing page revamp",
+  "desc": "Your landing page redesigned with a clearer layout and call to action.",
+  "price": 250,
+  "isFrom": true,
+  "ask": [
+   "Project details:",
+   "My name:",
+   "My business:"
+  ]
+ },
+ {
+  "slug": "ai-automation",
+  "kind": "quote",
+  "style": "q-ai",
+  "key": "offer.ai",
+  "title": "AI automations and workflows",
+  "desc": "Send me your requirements and I will recommend a solution.",
+  "price": null,
+  "isFrom": false,
+  "button": "Share your requirements",
+  "buttonKey": "offer.cta.ai",
+  "intro": "Hi Mohammad, I need an AI automation / workflow for my business.",
+  "ask": [
+   "What I want to automate:",
+   "My website:",
+   "My name:",
+   "My business:"
+  ]
+ },
+ {
+  "slug": "custom-project",
+  "kind": "quote",
+  "style": "q-custom",
+  "key": "offer.custom",
+  "title": "Custom project",
+  "desc": "Something outside a package? Tell me what you need.",
+  "price": null,
+  "isFrom": false,
+  "button": "Contact me",
+  "buttonKey": "offer.cta.custom",
+  "intro": "Hi Mohammad, I have a custom project.",
+  "ask": [
+   "Project details:",
+   "Budget:",
+   "Deadline:",
+   "My name:",
+   "My business:"
+  ]
+ }
+]
