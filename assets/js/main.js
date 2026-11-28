@@ -185,7 +185,8 @@
     box.innerHTML = list.map(function (r) {
       var initials = r.name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
       return '<figure class="review"><blockquote>' + esc(rtl && r.quoteAr ? r.quoteAr : r.quote) + '</blockquote>' +
-        '<figcaption><i aria-hidden="true">' + esc(initials) + '</i><span><b>' + esc(r.name) + '</b><small>' + esc(r.role || '') + '</small></span></figcaption></figure>';
+        '<figcaption><i aria-hidden="true">' + esc(initials) + '</i><span><b>' + esc(r.name) + '</b><small>' + esc([r.role, r.company].filter(Boolean).join(' · ')) + '</small>' +
+        (r.source ? '<a href="' + esc(r.source) + '" target="_blank" rel="noopener">' + esc(t('review.source', 'See the original review')) + '</a>' : '') + '</span></figcaption></figure>';
     }).join('');
     $('#reviews').hidden = false;
     autoRow(box);
@@ -582,75 +583,10 @@
 
   /* ------------------------------------------------------------------ */
   /* Offers: endless slider (moves by itself, drag, arrows) + WhatsApp   */
-  /* ------------------------------------------------------------------ */
-  function initOffers() {
-    var view = $('#offerView'), track = $('#offerTrack');
-    if (!view || !track) return;
-    var originals = Array.prototype.slice.call(track.children), n = originals.length;
-    [1, 2].forEach(function () {                       /* two extra copies make the loop seamless */
-      originals.forEach(function (card) {
-        var copy = card.cloneNode(true);
-        copy.setAttribute('aria-hidden', 'true');
-        $$('a', copy).forEach(function (a) { a.tabIndex = -1; });
-        track.appendChild(copy);
-      });
-    });
-
-    var setW = 0, pos = 0, glide = 0, last = 0, raf = 0, visible = false, hover = false, keyboard = false, drag = null, moved = false;
-    function measure() { setW = track.children[n].offsetLeft - track.children[0].offsetLeft; paint(); }
-    function paint() {
-      if (!setW) return;
-      var x = ((pos % setW) + setW) % setW;
-      track.style.transform = 'translate3d(' + (-x).toFixed(2) + 'px,0,0)';
-    }
-    function frame(time) {
-      var dt = last ? Math.min(time - last, 64) / 1000 : 0;
-      last = time;
-      if (glide) {
-        var step = glide * Math.min(1, dt * 8);
-        pos += step; glide -= step;
-        if (Math.abs(glide) < 0.5) { pos += glide; glide = 0; }
-      } else if (!hover && !keyboard && !drag && !reduce) pos += 45 * dt;
-      paint();
-      raf = visible ? requestAnimationFrame(frame) : 0;
-    }
-    function run() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
-
-    view.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hover = true; });
-    view.addEventListener('pointerleave', function () { hover = false; });
-    view.addEventListener('pointerdown', function (e) { if (e.button) return; drag = { x: e.clientX, from: pos, id: e.pointerId }; moved = false; glide = 0; });
-    view.addEventListener('pointermove', function (e) {
-      if (!drag) return;
-      var dx = e.clientX - drag.x;
-      if (!moved && Math.abs(dx) > 8) { moved = true; view.classList.add('is-dragging'); try { view.setPointerCapture(drag.id); } catch (err) { /* not captured: dragging still works */ } }
-      if (moved) { pos = drag.from - dx; paint(); }
-    });
-    function release() { drag = null; view.classList.remove('is-dragging'); }
-    view.addEventListener('pointerup', release);
-    view.addEventListener('pointercancel', release);
-    view.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
-    view.addEventListener('dragstart', function (e) { e.preventDefault(); });
-    view.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); pos += e.deltaX; paint(); } }, { passive: false });
-    view.addEventListener('focusin', function (e) {
-      view.scrollLeft = 0;
-      keyboard = e.target.matches(':focus-visible');
-      var card = e.target.closest('.offer-card');
-      if (keyboard && card) { pos = card.offsetLeft - track.children[0].offsetLeft - 24; paint(); }
-    });
-    view.addEventListener('focusout', function () { keyboard = false; });
-    $$('[data-slide]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        glide += (track.children[1].offsetLeft - track.children[0].offsetLeft) * +b.getAttribute('data-slide');
-        run();
-      });
-    });
-
-    measure();
-    window.addEventListener('resize', measure);
-    window.addEventListener('load', measure);
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) { measure(); run(); } }).observe(view);
-    } else { visible = true; run(); }
+  /* package details carry their Arabic text with them */
+  function initOfferText() {
+    if (!rtl) return;
+    $$('.offer-includes li').forEach(function (li) { var ar = li.getAttribute('data-ar'); if (ar) li.textContent = ar; });
   }
 
   function initAnchors() {
@@ -667,8 +603,8 @@
     var f = $('#contactForm'); if (!f) return;
     var st = $('#formStatus'), note = $('#formNote'), btn = $('#sendBtn'), cfg = S.form || {};
     function isDirect() { return !!(cfg.endpoint && cfg.accessKey); }
-    note.textContent = isDirect() ? t('form.noteDirect', 'Your message is sent straight to my inbox.')
-      : t('contact.note', 'This opens your email app with everything filled in, so you can review it before sending.');
+    note.textContent = isDirect() ? t('form.noteBoth', 'WhatsApp opens with your message ready to send. Email goes straight to my inbox.')
+      : t('form.noteApps', 'WhatsApp or your email app opens with the message filled in. Press send there.');
     function say(text, err) { st.textContent = text; st.classList.toggle('err', !!err); }
 
     f.addEventListener('submit', function (e) {
@@ -677,8 +613,23 @@
       var name = (d.get('name') || '').trim(), email = (d.get('email') || '').trim(), org = (d.get('org') || '').trim(), msg = (d.get('message') || '').trim();
       var services = d.getAll('services').join(', ');
       if (d.get('botcheck')) return;                       /* honeypot: only bots tick the hidden box */
-      if (!name || !email || !msg) { say(t('err.fill', 'Please add your name, email and a short message.'), true); return; }
-      if (!/^\S+@\S+\.\S+$/.test(email)) { say(t('err.email', 'That email address does not look right.'), true); return; }
+      var via = (e.submitter && e.submitter.getAttribute('data-via')) || 'whatsapp';
+      var wa = String(S.whatsapp || S.phone || '').replace(/\D/g, '');
+      if (!name || !msg) { say(t('err.fill', 'Please add your name and a short message.'), true); return; }
+      if (via === 'email' && !email) { say(t('err.emailNeed', 'Please add your email address so I can reply.'), true); return; }
+      if (email && !/^\S+@\S+\.\S+$/.test(email)) { say(t('err.email', 'That email address does not look right.'), true); return; }
+      if (via === 'whatsapp' && wa) {
+        var lines = ['Hi Mohammad, I have a project enquiry.', '', 'Name: ' + name];
+        if (org) lines.push('Company: ' + org);
+        if (email) lines.push('Email: ' + email);
+        if (services) lines.push('Needs: ' + services);
+        lines.push('', msg);
+        var url = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(lines.join('\n'));
+        say(t('ok.wa', 'WhatsApp is opening with your message. Press send there to deliver it.'));
+        var win = window.open(url, '_blank');
+        if (win) win.opener = null; else window.location.href = url;
+        return;
+      }
       /* The email itself is always written in English so it reads the same in the inbox. */
       var subject = 'Project enquiry from ' + name;
       var body = 'Name: ' + name + '\nEmail: ' + email + '\nCompany: ' + (org || '-') + '\nNeeds: ' + (services || '-') + '\nSite language: ' + (rtl ? 'Arabic' : 'English') + '\n\n' + msg;
@@ -721,7 +672,7 @@
     initMagnetic(); initCursor();
     initScrollFX();
     initUX(); initCounters(); initHeroParallax(); initMarqueeBoost();
-    initForm(); initAnchors(); initSpotlight(); initOffers();
+    initForm(); initAnchors(); initSpotlight(); initOfferText();
     initTransitions();
     if (!html.classList.contains('pt-in')) {
       if (page === 'home') runLoader(pageIn); else pageIn();

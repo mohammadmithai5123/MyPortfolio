@@ -3,6 +3,10 @@
    These six were carried over from the previous site; the owner confirmed
    they are genuine. quoteAr is a translation of the English original.
    The homepage section hides itself if this list is empty.
+
+   To make a review checkable, add to it (both optional):
+     "company": "Real company name",
+     "source": "https://link-to-the-original-review"
    After editing run:  python tools/build.py
    ------------------------------------------------------------------ */
 window.TESTIMONIALS = [

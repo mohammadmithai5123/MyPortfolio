@@ -126,19 +126,23 @@ CHIPS = [('Online store', 'chip.store'), ('Business website', 'chip.site'), ('Pl
          ('Brand identity', 'chip.brand'), ('UI / UX design', 'chip.uiux'), ('AI automation', 'chip.ai'), ('Something else', 'chip.other')]
 
 
+WA_FORM_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 00-7.700 13.600L3 21l4.500-1.200A9 9 0 1012 3z"/><path d="M8.700 8.200c.3 3.3 3 6.200 6.600 7.100l1.300-1.500-2.200-1-1 1c-1.4-.6-2.4-1.7-3-3l1-1-1-2.200z"/></svg>'
+
+
 def contact_form():
     """The enquiry form (home and contact page). Delivery is configured in assets/js/config.js (form.accessKey)."""
     chips = ''.join('<label class="chip"><input type="checkbox" name="services" value="%s"><span data-i18n="%s">%s</span></label>' % (c, k, c)
                     for c, k in CHIPS)
     return ('''<form id="contactForm" novalidate>
     <div class="field"><span class="n">01</span><label for="f-name" data-i18n="contact.q1">Your name</label><input id="f-name" name="name" type="text" autocomplete="name" required placeholder="Full name *" data-i18n-placeholder="contact.ph1"></div>
-    <div class="field"><span class="n">02</span><label for="f-email" data-i18n="contact.q2">Email address</label><input id="f-email" name="email" type="email" autocomplete="email" required placeholder="you@company.com *" data-i18n-placeholder="contact.ph2"></div>
+    <div class="field"><span class="n">02</span><label for="f-email" data-i18n="contact.q2">Email address</label><input id="f-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" data-i18n-placeholder="contact.ph2"></div>
     <div class="field"><span class="n">03</span><label for="f-org" data-i18n="contact.q3">Company (optional)</label><input id="f-org" name="org" type="text" autocomplete="organization" placeholder="Company name" data-i18n-placeholder="contact.ph3"></div>
     <div class="field"><span class="n">04</span><span class="label" data-i18n="contact.q4">What do you need?</span><div class="chips">''' + chips + '''</div></div>
     <div class="field"><span class="n">05</span><label for="f-msg" data-i18n="contact.q5">About the project</label><textarea id="f-msg" name="message" rows="4" required placeholder="What are you planning, and when do you need it? *" data-i18n-placeholder="contact.ph5"></textarea></div>
     <input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="form-foot">
-      <button type="submit" class="send-btn" id="sendBtn"><span data-i18n="contact.send">Send message</span> ''' + ARROW + '''</button>
+      <button type="submit" class="send-btn wa" id="sendWa" data-via="whatsapp">''' + WA_FORM_ICON + '''<span data-i18n="form.sendWa">Send on WhatsApp</span></button>
+      <button type="submit" class="send-btn alt" id="sendBtn" data-via="email"><span data-i18n="form.sendEmail">Send by email</span></button>
     </div>
     <p class="form-note" id="formNote"></p>
     <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
@@ -357,24 +361,32 @@ def wa_link(o):
 
 def offer_card(o):
     quote_card = o['kind'] == 'quote'
-    alt = o['title'] + (' - ' + price_label(o) if price_label(o) else '')
     link = 'href="%s" target="_blank" rel="noopener"' % wa_link(o).replace('&', '&amp;')
-    price = '' if quote_card else '<b>%s</b>' % price_label(o)
-    tag = '<span class="offer-cat" data-i18n="offer.quote">Custom quote</span>' if quote_card else ''
+    if quote_card:
+        price = '<span class="offer-cat" data-i18n="offer.quote">Custom quote</span>'
+    else:
+        price = ('<p class="offer-amount"><small data-i18n="%s">%s</small> <b dir="ltr">AED %d</b></p>'
+                 % ('offer.from' if o['isFrom'] else 'offer.only', 'From' if o['isFrom'] else 'Only', o['price']))
+    includes = ''
+    if o.get('includes'):
+        ar = o.get('includesAr') or []
+        includes = '<ul class="offer-includes">%s</ul>' % ''.join(
+            '<li data-ar="%s">%s</li>' % (ar[i] if i < len(ar) else '', text) for i, text in enumerate(o['includes']))
     return ('<article class="offer-card%s">'
-            '<a class="offer-img" %s tabindex="-1" aria-hidden="true"><img src="assets/img/offers/%s.webp" alt="%s" width="900" height="600" loading="lazy" decoding="async"></a>'
-            '<div class="offer-body">%s<div class="offer-cap"><h3 data-i18n="%s">%s</h3>%s</div><p data-i18n="%s.d">%s</p>'
+            '<a class="offer-img" %s tabindex="-1" aria-hidden="true"><img src="assets/img/offers/%s.webp" alt="" width="960" height="520" loading="lazy" decoding="async"></a>'
+            '<div class="offer-body"><h3 data-i18n="%s">%s</h3>%s<p class="offer-desc" data-i18n="%s.d">%s</p>%s'
             '<a class="offer-btn" %s>%s<span data-i18n="%s">%s</span></a></div></article>'
-            % (' is-quote ' + o['style'] if quote_card else '', link, o['slug'], alt, tag, o['key'], o['title'], price, o['key'], o['desc'],
+            % (' is-quote ' + o['style'] if quote_card else '', link, o['slug'], o['key'], o['title'], price, o['key'], o['desc'], includes,
                link, WA_ICON, o.get('buttonKey', 'offer.cta'), o.get('button', 'Order on WhatsApp')))
 
 
 OFFERS_HTML = ''.join(offer_card(o) for o in OFFERS)
 
 OFFERS_SECTION = '''<section class="panel panel-offers" id="offers">
-  <div class="container">''' + sec_head('eb.offers', 'Offers', 'offers.h', 'Offers for your business', 'offers.p', 'Clear prices in AED, or tell me about something custom. Enquiries go straight to my WhatsApp.',
-    '<div class="offer-nav" dir="ltr"><button type="button" data-slide="-1" aria-label="Previous offer">&#8592;</button><button type="button" data-slide="1" aria-label="Next offer">&#8594;</button></div>') + '''</div>
-  <div class="offer-view" id="offerView" dir="ltr"><div class="offer-track" id="offerTrack">''' + OFFERS_HTML + '''</div></div>
+  <div class="container">''' + sec_head('eb.offers', 'Offers', 'offers.h', 'Offers for your business', 'offers.p', 'Clear prices in AED, or tell me about something custom. Enquiries go straight to my WhatsApp.') + '''
+    <p class="swipe-hint" data-i18n="offers.swipe">Swipe to see all offers</p>
+    <div class="offer-grid" id="offerGrid">''' + OFFERS_HTML + '''</div>
+  </div>
   <div class="container"><p class="offer-note" data-i18n="offers.note">Prices are in AED. Scope, revisions and delivery time are agreed before work starts.</p></div>
 </section>
 
@@ -396,8 +408,8 @@ def offer_page(o):
 main{width:min(760px,100%%);text-align:center}img{width:100%%;height:auto;border-radius:22px;display:block}h1{font-size:1.7rem;margin:1.2em 0 .3em}p{color:#c5c8d0;margin:0 0 1.4em}
 a.b{display:inline-block;background:#25d366;color:#04341a;font-weight:600;text-decoration:none;padding:1em 2em;border-radius:99px}a.l{display:inline-block;margin-top:1em;padding:.8em 1em;color:#9aa9ff}</style></head>
 <body><main><img src="../assets/img/offers/%(slug)s.jpg" alt="%(title)s" width="1200" height="800">
-<h1>%(title)s</h1><p>%(desc)s</p><a class="b" href="%(wa)s">%(button)s</a><a class="l" href="../index.html#offers">See all offers</a></main></body></html>
-''' % dict(icon=FAVICON, title=title, desc=o['desc'], url=url, img=img, slug=o['slug'], wa=wa_link(o).replace('&', '&amp;'), button=o.get('button', 'Order on WhatsApp'))
+<h1>%(title)s</h1><p>%(desc)s</p>%(scope)s<a class="b" href="%(wa)s">%(button)s</a><a class="l" href="../index.html#offers">See all offers</a></main></body></html>
+''' % dict(icon=FAVICON, title=title, desc=o['desc'], url=url, img=img, slug=o['slug'], wa=wa_link(o).replace('&', '&amp;'), button=o.get('button', 'Order on WhatsApp'), scope=('<p>%s</p>' % ' &middot; '.join(o['includes'])) if o.get('includes') else '')
 
 
 # order: message + CTAs, best work, services, process, short intro, contact.
@@ -593,7 +605,7 @@ contact_main = nav_bar('contact') + '''
     <div class="eyebrow"><i class="live"></i><span data-i18n="eyebrow.available">Available for new projects</span></div>
     <h1 class="page-title" data-i18n="contact.h1">Tell me about your project</h1>
     <p class="page-lede" data-i18n="contact.lede">Use the form, send a WhatsApp message, call or email. Pick whatever is easiest for you.</p>
-    <div class="hero-ctas"><a class="hero-btn primary" href="#contact" data-i18n="contact.toform">Write a message</a><a class="hero-btn light" href="#" data-bind="whatsapp" data-i18n="contact.wa">Chat on WhatsApp</a></div>
+    <div class="hero-ctas"><a class="hero-btn wa" href="#" data-bind="whatsapp" data-i18n="contact.wa">Chat on WhatsApp</a><a class="hero-btn light" href="#contact" data-i18n="contact.toform">Write a message</a></div>
   </div>
   <article class="bio-card">
     <div class="bio-head"><i class="mark" aria-hidden="true">M</i><div><h2 data-i18n="bio.h">Who you will be talking to</h2><p data-i18n="name">Mohammad Muslim</p></div></div>

@@ -890,23 +890,10 @@ html[lang="ar"] .page-title { line-height: 1.3; }
 }
 .panel-offers .sec-head p { color: #c5c8d0; }
 .panel-offers .sec-head { margin-bottom: clamp(1rem, 2vw, 1.8rem); }
-.offer-side { display: flex; flex-direction: column; align-items: flex-end; gap: 1.1rem; }
-.offer-nav { display: flex; gap: .6rem; }
-.offer-nav button { width: 3.1rem; height: 3.1rem; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .3); color: #fff; font-size: 1.2rem; transition: background-color .3s, color .3s; }
-.offer-nav button:hover { background: #fff; color: #101117; }
-.offer-view {
-  position: relative; z-index: 2; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; padding: 1rem 0 2rem;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
-}
-.offer-view.is-dragging { cursor: grabbing; }
-.offer-track { display: flex; width: max-content; will-change: transform; }
 .offer-note { color: #9ea2ad; font-size: .92rem; }
-@media (max-width: 700px) {
-  .offer-side { align-items: flex-start; }
-}
+
 .panel-offers { padding: clamp(2.5rem, 6vh, 4.5rem) 0; }
-.offer-side p { text-align: end; }
-@media (max-width: 700px) { .offer-side p { text-align: start; } }
+
 /* ==========================================================================
    One type system and one section header for the whole site
    ========================================================================== */
@@ -955,44 +942,11 @@ h3, h4 { font-weight: 600; }
 }
 
 .page-title { font-weight: 700; letter-spacing: -.035em; }
-
 /* ==========================================================================
    Offer cards: the artwork on top, a short line and the WhatsApp button below
    ========================================================================== */
-.offer-card {
-  flex: none; display: flex; flex-direction: column; overflow: hidden; width: clamp(18.5rem, 29vw, 26rem); margin-right: 1.4rem; border-radius: 1.5rem;
-  background: #fbf7f2; color: var(--dark); transition: transform .5s var(--ease), box-shadow .5s;
-}
-.offer-card:hover { transform: translateY(-10px); box-shadow: 0 28px 54px rgba(0, 0, 0, .5); }
-.offer-img { display: block; overflow: hidden; }
-.offer-img img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; transition: transform .8s var(--ease); }
-.offer-card:hover .offer-img img { transform: scale(1.035); }
-.offer-body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: .9rem; padding: 1.1rem 1.3rem 1.3rem; }
-.offer-body p { color: #4a4d55; font-size: .98rem; line-height: 1.5; }
-.offer-cap { display: none; }
-html[lang="ar"] .offer-cap { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; width: 100%; }
-.offer-cap h3 { font-size: 1.2rem; }
-.offer-cap b { white-space: nowrap; direction: ltr; color: var(--blue); }
-.offer-btn {
-  margin-top: auto; align-self: stretch; display: flex; justify-content: center; align-items: center; gap: .6em; padding: .95em 1em; border-radius: 99px;
-  background: var(--dark); color: #fff; font-weight: 600; transition: background-color .3s, color .3s;
-}
-.offer-btn:hover { background: #25d366; color: #04341a; }
-.offer-btn svg { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
 /* the two custom-quote cards stand apart by colour */
-.offer-card.is-quote { padding: .55rem; color: #fff; }
-.offer-card.is-quote .offer-img { border-radius: 1.1rem; }
-.offer-card.q-ai { background: linear-gradient(160deg, #4f46e5, #9333ea); }
-.offer-card.q-custom { background: linear-gradient(160deg, #ffb627, #ff6a3d); color: #2a1500; }
-.offer-card.is-quote .offer-body { padding: 1rem .8rem .65rem; }
-.offer-card.is-quote .offer-body p { color: #fff; }
-.offer-card.q-custom .offer-body p, .offer-card.q-custom .offer-cap b { color: #2a1500; }
-.offer-card.is-quote .offer-btn { background: #fff; color: #14151a; }
-.offer-card.is-quote .offer-btn:hover { background: #25d366; color: #04341a; }
-.offer-cat { padding: .3em 1em; border-radius: 99px; background: rgba(255, 255, 255, .22); border: 1px solid rgba(255, 255, 255, .6); font-size: .8rem; font-weight: 700; }
-.offer-card.q-custom .offer-cat { background: rgba(255, 255, 255, .55); }
-html[dir="rtl"] .offer-card { direction: rtl; }
-@media (max-width: 700px) { .offer-card { width: 18rem; margin-right: 1rem; } }
 
 /* ==========================================================================
    Selected work and testimonials: one row each
@@ -1115,3 +1069,68 @@ html[lang="ar"] .work-head h1 em { font-family: var(--font); font-style: normal;
 .reach li { align-items: center; }
 @media (pointer: coarse), (max-width: 1000px) { .reach li { padding: .45rem 0; } }
 html[dir="rtl"] .reach a { direction: ltr; unicode-bidi: isolate; }
+
+/* ==========================================================================
+   Offers: every package visible at once, name and price as real text
+   ========================================================================== */
+.offer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 1.8vw, 1.5rem); }
+.offer-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 1.4rem; background: #fbf7f2; color: var(--dark); transition: transform .5s var(--ease), box-shadow .5s; }
+.offer-card:hover { transform: translateY(-6px); box-shadow: 0 24px 46px rgba(0, 0, 0, .45); }
+.offer-img { display: block; overflow: hidden; }
+.offer-img img { width: 100%; height: auto; aspect-ratio: 960 / 520; object-fit: cover; transition: transform .8s var(--ease); }
+.offer-card:hover .offer-img img { transform: scale(1.035); }
+.offer-body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: .7rem; padding: 1.25rem 1.35rem 1.35rem; }
+.offer-body h3 { font-size: clamp(1.25rem, 1.7vw, 1.55rem); line-height: 1.2; }
+.offer-amount { display: flex; align-items: baseline; gap: .5rem; margin: 0; }
+.offer-amount small { color: #6a6d75; font-size: .95rem; }
+.offer-amount b { font-family: 'Plus Jakarta Sans', 'Inter Tight', sans-serif; font-size: clamp(1.7rem, 2.3vw, 2.1rem); font-weight: 800; letter-spacing: -.02em; color: var(--blue); }
+.offer-desc { color: #4a4d55; font-size: 1rem; line-height: 1.5; }
+.offer-includes { list-style: none; margin: 0; padding: .8rem 0 0; width: 100%; border-top: 1px solid rgba(28, 29, 32, .12); display: grid; gap: .35rem; }
+.offer-includes li { position: relative; padding-inline-start: 1.4rem; font-size: .96rem; }
+.offer-includes li::before { content: ''; position: absolute; inset-inline-start: .15rem; top: .42em; width: .35rem; height: .7rem; border: solid var(--blue); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.offer-btn { margin-top: auto; align-self: stretch; display: flex; justify-content: center; align-items: center; gap: .6em; padding: .95em 1em; border-radius: 99px; background: var(--dark); color: #fff; font-weight: 600; transition: background-color .3s, color .3s; }
+.offer-btn:hover { background: #25d366; color: #04341a; }
+.offer-btn svg { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* custom-quote cards stand apart by colour */
+.offer-card.is-quote { padding: .55rem; color: #fff; }
+.offer-card.is-quote .offer-img { border-radius: 1rem; }
+.offer-card.is-quote .offer-body { padding: 1rem .8rem .75rem; }
+.offer-card.is-quote .offer-desc { color: inherit; }
+.offer-card.is-quote .offer-btn { background: #fff; color: #14151a; }
+.offer-card.is-quote .offer-btn:hover { background: #25d366; color: #04341a; }
+.offer-card.q-ai { background: linear-gradient(160deg, #4f46e5, #9333ea); }
+.offer-card.q-custom { background: linear-gradient(160deg, #ffb627, #ff6a3d); color: #2a1500; }
+.offer-cat { padding: .3em 1em; border-radius: 99px; background: rgba(255, 255, 255, .22); border: 1px solid rgba(255, 255, 255, .6); font-size: .85rem; font-weight: 700; }
+.offer-card.q-custom .offer-cat { background: rgba(255, 255, 255, .55); }
+.swipe-hint { display: none; }
+.offer-note { margin-top: 1.4rem; }
+
+/* the last card (custom project) closes the grid as a wide banner */
+@media (min-width: 901px) {
+  .offer-card.q-custom { grid-column: 1 / -1; flex-direction: row; align-items: stretch; }
+  .offer-card.q-custom .offer-img { flex: 0 0 46%; }
+  .offer-card.q-custom .offer-img img { height: 100%; aspect-ratio: auto; }
+  .offer-card.q-custom .offer-body { justify-content: center; padding: 1.6rem 2.4rem; }
+  .offer-card.q-custom .offer-body h3 { font-size: 2.1rem; }
+  .offer-card.q-custom .offer-btn { margin-top: .8rem; align-self: flex-start; padding-inline: 2.4em; }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  .offer-grid { grid-template-columns: 1fr 1fr; }
+  .offer-card.q-custom { grid-column: 1 / -1; }
+}
+/* phones: swipe sideways, one card at a time */
+@media (max-width: 600px) {
+  .swipe-hint { display: block; margin: 0 0 .8rem; color: #9ea2ad; font-size: .9rem; }
+  .offer-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .8rem; scrollbar-width: none; }
+  .offer-grid::-webkit-scrollbar { display: none; }
+  .offer-card { scroll-snap-align: start; }
+}
+
+/* contact form: WhatsApp first */
+.send-btn svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.send-btn.wa, .hero-btn.wa { background: #25d366; color: #04341a; }
+.send-btn.wa:hover, .hero-btn.wa:hover { background: #1fbd5a; }
+.send-btn.alt { background: transparent; color: var(--dark); border: 1px solid var(--line); }
+.send-btn.alt:hover { background: var(--dark); color: #fff; }
+.contact-card .form-foot { gap: .8rem; }
+.review figcaption a { display: inline-block; margin-top: .25rem; font-size: .85rem; color: var(--blue); border-bottom: 1px solid currentColor; }
